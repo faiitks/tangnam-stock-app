@@ -717,6 +717,18 @@
         let SUP_COL_IDX = colsMain.findIndex(col => col && col.id && col.id.toUpperCase() === 'CS');
         let CAT_COL_IDX = colsMain.findIndex(col => col && col.id && col.id.toUpperCase() === 'CT');
         let BK_COL_IDX  = colsMain.findIndex(col => col && col.id && col.id.toUpperCase() === 'BK');
+
+        // ค้นหาจากชื่อหัวตารางในแถวที่ 5 เผื่อกรณีคอลัมน์เลื่อน
+        if (BK_COL_IDX === -1 && rowsMain[HEADER_ROW_IDX] && rowsMain[HEADER_ROW_IDX].c) {
+          rowsMain[HEADER_ROW_IDX].c.forEach((cell, idx) => {
+            if (cell && (cell.v !== null || cell.f)) {
+              const hText = String(cell.v || cell.f).trim();
+              if (idx >= 58 && idx <= 65 && (hText.includes('รายการ') || hText.includes('แถม') || hText.includes('โปร'))) {
+                BK_COL_IDX = idx;
+              }
+            }
+          });
+        }
         if (BK_COL_IDX === -1) BK_COL_IDX = 62;
         
         if (rowsMain[HEADER_ROW_IDX] && rowsMain[HEADER_ROW_IDX].c) {
