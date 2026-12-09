@@ -716,7 +716,9 @@
         let GEN_COL_IDX = colsMain.findIndex(col => col && col.id && col.id.toUpperCase() === 'CR');
         let SUP_COL_IDX = colsMain.findIndex(col => col && col.id && col.id.toUpperCase() === 'CS');
         let CAT_COL_IDX = colsMain.findIndex(col => col && col.id && col.id.toUpperCase() === 'CT');
-
+        let BK_COL_IDX  = colsMain.findIndex(col => col && col.id && col.id.toUpperCase() === 'BK');
+        if (BK_COL_IDX === -1) BK_COL_IDX = 62;
+        
         if (rowsMain[HEADER_ROW_IDX] && rowsMain[HEADER_ROW_IDX].c) {
           rowsMain[HEADER_ROW_IDX].c.forEach((cell, idx) => {
             if (cell && (cell.v !== null || cell.f)) {
@@ -921,7 +923,7 @@
           // คอลัมน์ BK (Index 62) = รายการ/เงื่อนไขแถมจากชีต Forecast
           // คอลัมน์ BM (Index 64) = ราคาซื้อต่อหน่วยย่อย
           const pendingRecSub = getN(59);
-          const bkPromoText = getV(62);
+          const bkPromoText = getV(BK_COL_IDX);
           const defaultBuyPrice = getN(64);
 
           products.push({
