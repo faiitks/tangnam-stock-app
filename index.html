@@ -1807,14 +1807,11 @@
             <tbody>
               ${rowsHtml}
               <tr style="background:#F4F1EA; font-weight:bold;">
-                <td colspan="${colSpanTotal}" style="text-align:right;">รวมมูลค่าขอสั่งทั้งสิ้น:</td>
-                <td style="text-align:right;">${fmtZero(doc.totalValue)}</td>
-                <td colspan="2">บาท</td>
-              </tr>
-              <tr style="background:#DCFCE7; font-weight:bold; color:#14532d;">
-                <td colspan="${colSpanTotal}" style="text-align:right;">รวมมูลค่าอนุมัติสั่งซื้อสุทธิ:</td>
-                <td style="text-align:right;">${fmtZero(netApprovedVal)}</td>
-                <td colspan="2">บาท</td>
+                <td colspan="2" style="text-align:right;">รวมทั้งหมด (${supList.length} บริษัทคู่ค้า):</td>
+                <td style="text-align:right; background:#FEF3C7;">${fmtZero(Math.round(sum68))}</td>
+                <td style="text-align:right; background:#FFEDD5;">${fmtZero(Math.round(sum69))}</td>
+                <td style="text-align:right; color:${totPctFull >= 0 ? '#166534' : '#dc2626'};">${totPctFull >= 0 ? '▲ +' : '▼ '}${totPctFull}%</td>
+                <td style="text-align:right; background:#DCFCE7; color:${totPctYTD >= 0 ? '#166534' : '#dc2626'};">${totPctYTD >= 0 ? '▲ +' : '▼ '}${totPctYTD}%</td>
               </tr>
             </tbody>
           </table>
@@ -2587,19 +2584,20 @@
       const p = rawProducts.find(x => (x.code || x.name) === prodCode);
       if (!p) return;
 
-      const mul = p.mul || 1;
-      const unitBig = p.unit_big || 'ลัง';
-      const unitSub = p.unit_sub || 'ขวด';
-      const unitPrice = p.cost_sub || p.price_sub || 0;
+      const mul = p.unitMultiplier || 1;
+      const unitBig = p.unitBig || 'ลัง';
+      const unitSub = getCleanUnitName(p.unitSub) || 'ขวด';
+      const unitPrice = p.unitPriceInput || 0;
 
-      const s68Sub = (p.sales68_tn || 0) + (p.sales68_cks || 0);
-      const s69Sub = (p.sales69_tn || 0) + (p.sales69_cks || 0);
+      const s68Sub = (p.sales68_tn_1_5 || 0) + (p.sales68_tn_6 || 0) + (p.sales68_cks || 0);
+      const s69Sub = (p.sales69_tn_1_5 || 0) + (p.sales69_tn_6 || 0) + (p.sales69_cks || 0);
       const stkSub = (p.stock_pc || 0) + (p.stock_kr || 0) + (p.stock_cyp || 0) + (p.stock_cks || 0);
       const yoyPct = s68Sub > 0 ? Math.round(((s69Sub - s68Sub) / s68Sub) * 100) : (s69Sub > 0 ? 100 : 0);
 
       doc.items.push({
         code: p.code || '',
         name: p.name,
+        category: p.category || '',
         mul: mul,
         unitBig: unitBig,
         unitSub: unitSub,
@@ -2610,6 +2608,7 @@
         val: Math.round(1 * mul * unitPrice),
         notes: '',
         approvalStatus: 'PENDING',
+        rejectReason: '',
         s68Big: Math.ceil(s68Sub / mul),
         s68Sub: s68Sub,
         s69Big: Math.ceil(s69Sub / mul),
@@ -2624,7 +2623,7 @@
       });
 
       recalcAPODocTotal(doc);
-      if (typeof saveAPODocuments === 'function') saveAPODocuments();
+      persistAPODocuments();
       renderAPOList();
     }
 
@@ -3426,21 +3425,6 @@
         </body></html>
       `);
       win.document.close();
-    }
-
-    function approveAllInDoc(docId) {
-      const doc = apoDocumentsList.find(d => d.docId === docId);
-      if (!doc) return;
-      doc.items.forEach(it => { it.approvalStatus = 'APPROVED'; it.rejectReason = ''; });
-      persistAPODocuments();
-      renderAPOList();
-    }
-    
-    function deleteAPODoc(docId) {
-      if (!confirm(`ต้องการลบเอกสาร ${docId} ออกจากรายการใช่หรือไม่?`)) return;
-      apoDocumentsList = apoDocumentsList.filter(d => d.docId !== docId);
-      persistAPODocuments();
-      renderAPOList();
     }
 
     // ================= 5. Modal ดูกราฟรายเดือนแยกสาขา =================
