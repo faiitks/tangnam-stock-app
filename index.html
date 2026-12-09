@@ -918,8 +918,10 @@
           const categoryVal = cleanTextField(getV(CAT_COL_IDX));
 
           // คอลัมน์ BH (Index 59) = สินค้าค้างรับจากคู่ค้า (หน่วยย่อย)
+          // คอลัมน์ BK (Index 62) = รายการ/เงื่อนไขแถมจากชีต Forecast
           // คอลัมน์ BM (Index 64) = ราคาซื้อต่อหน่วยย่อย
           const pendingRecSub = getN(59);
+          const bkPromoText = getV(62);
           const defaultBuyPrice = getN(64);
 
           products.push({
@@ -938,6 +940,7 @@
             stock_pc: getN(30), stock_kr: getN(31), stock_cyp: getN(32), stock_cks: getN(33),
             stock_val_tn: sValTn, stock_val_cks: sValCks, stock_val: sValTot,
             pendingReceiveSub: pendingRecSub,
+            bkPromoText: bkPromoText,
             monthly68_tn: d68.tn, monthly68_tn_1_5: d68.tn_1_5, monthly68_tn_6: d68.tn_6, monthly68_cks: d68.cks,
             monthly69_tn: d69.tn, monthly69_tn_1_5: d69.tn_1_5, monthly69_tn_6: d69.tn_6, monthly69_cks: d69.cks,
             baht68_tn_months: b68Tn.months, baht68_tn_total: b68Tn.totalYear,
@@ -1377,8 +1380,9 @@
               <div id="subTotal_${p.id}" class="text-[8.5px] text-right text-earth-500 mt-0.5 leading-tight">
                 ${subSummaryText}
               </div>
+              ${p.bkPromoText ? `<div class="text-[9.5px] text-gray-500 leading-tight mt-1 pt-0.5 border-t border-dashed border-cream-300 text-left">${p.bkPromoText}</div>` : ''}
             </td>
-
+            
             <!-- ดึงราคาต่อหน่วยจากคอลัมน์ BM มาแสดงอัตโนมัติ และแก้ไขตัวเลขได้ -->
             <td class="col-po-only ${activeViewMode === 'stock' ? 'hidden' : ''} px-1.5 py-1.5 align-top text-right bg-leaf-50/30">
               <div class="flex items-center justify-end gap-1 mb-1">
