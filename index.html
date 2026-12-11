@@ -739,27 +739,6 @@
         if (GEN_COL_IDX === -1) GEN_COL_IDX = SUP_COL_IDX - 1;
         if (CAT_COL_IDX === -1) CAT_COL_IDX = SUP_COL_IDX + 1;
         if (BK_COL_IDX === -1)  BK_COL_IDX  = 62;
-        if (BK_COL_IDX === -1) BK_COL_IDX = 62;
-        
-        if (rowsMain[HEADER_ROW_IDX] && rowsMain[HEADER_ROW_IDX].c) {
-          rowsMain[HEADER_ROW_IDX].c.forEach((cell, idx) => {
-            if (cell && (cell.v !== null || cell.f)) {
-              const hText = String(cell.v || cell.f).trim();
-              if (hText === 'ชื่อสามัญ' || hText.includes('สามัญ')) GEN_COL_IDX = idx;
-              if (hText === 'บริษัทคู่ค้า' || (hText.includes('คู่ค้า') && idx > 50)) SUP_COL_IDX = idx;
-              if (hText === 'ประเภท' || (hText.includes('ประเภท') && idx > 50)) CAT_COL_IDX = idx;
-            }
-          });
-        }
-
-        if (SUP_COL_IDX > 50) {
-          if (GEN_COL_IDX === -1) GEN_COL_IDX = SUP_COL_IDX - 1;
-          if (CAT_COL_IDX === -1) CAT_COL_IDX = SUP_COL_IDX + 1;
-        } else {
-          if (GEN_COL_IDX === -1) GEN_COL_IDX = 95;
-          if (SUP_COL_IDX === -1) SUP_COL_IDX = 96;
-          if (CAT_COL_IDX === -1) CAT_COL_IDX = 97;
-        }
 
         const getCellStr = (r, c) => (rowsMain[r] && rowsMain[r].c && rowsMain[r].c[c] && rowsMain[r].c[c].v !== null) ? String(rowsMain[r].c[c].v).trim() : '';
         const sDate = getCellStr(0, 1);
