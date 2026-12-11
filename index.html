@@ -713,22 +713,32 @@
         const HEADER_ROW_IDX = 4; // แถวที่ 5
         const DATA_START_IDX = 5; // แถวที่ 6
 
-        let GEN_COL_IDX = colsMain.findIndex(col => col && col.id && col.id.toUpperCase() === 'CR');
-        let SUP_COL_IDX = colsMain.findIndex(col => col && col.id && col.id.toUpperCase() === 'CS');
-        let CAT_COL_IDX = colsMain.findIndex(col => col && col.id && col.id.toUpperCase() === 'CT');
+        let GEN_COL_IDX = colsMain.findIndex(col => col && col.id && col.id.toUpperCase() === 'CP');
+        let SUP_COL_IDX = colsMain.findIndex(col => col && col.id && col.id.toUpperCase() === 'CQ');
+        let CAT_COL_IDX = colsMain.findIndex(col => col && col.id && col.id.toUpperCase() === 'CR');
         let BK_COL_IDX  = colsMain.findIndex(col => col && col.id && col.id.toUpperCase() === 'BK');
 
-        // ค้นหาจากชื่อหัวตารางในแถวที่ 5 เผื่อกรณีคอลัมน์เลื่อน
-        if (BK_COL_IDX === -1 && rowsMain[HEADER_ROW_IDX] && rowsMain[HEADER_ROW_IDX].c) {
-          rowsMain[HEADER_ROW_IDX].c.forEach((cell, idx) => {
+        // ค้นหาจากชื่อหัวตารางในแถวที่ 1-5 เผื่อกรณีคอลัมน์เลื่อน
+        for (let r = 0; r <= HEADER_ROW_IDX; r++) {
+          if (!rowsMain[r] || !rowsMain[r].c) continue;
+          rowsMain[r].c.forEach((cell, idx) => {
             if (cell && (cell.v !== null || cell.f)) {
               const hText = String(cell.v || cell.f).trim();
-              if (idx >= 58 && idx <= 65 && (hText.includes('รายการ') || hText.includes('แถม') || hText.includes('โปร'))) {
+              if (hText === 'ชื่อสามัญ' || hText.includes('สามัญ')) GEN_COL_IDX = idx;
+              if (hText === 'บริษัทคู่ค้า' || (hText.includes('คู่ค้า') && idx > 50)) SUP_COL_IDX = idx;
+              if (hText === 'ประเภท' || (hText.includes('ประเภท') && idx > 50)) CAT_COL_IDX = idx;
+              if (idx >= 58 && idx <= 66 && (hText.includes('รายการ') || hText.includes('แถม') || hText.includes('โปร') || hText.includes('เงื่อนไข'))) {
                 BK_COL_IDX = idx;
               }
             }
           });
         }
+
+        // ค่าสำรองตามตำแหน่งจริงในชีต Forecast (CP=93, CQ=94, CR=95, BK=62)
+        if (SUP_COL_IDX === -1) SUP_COL_IDX = 94;
+        if (GEN_COL_IDX === -1) GEN_COL_IDX = SUP_COL_IDX - 1;
+        if (CAT_COL_IDX === -1) CAT_COL_IDX = SUP_COL_IDX + 1;
+        if (BK_COL_IDX === -1)  BK_COL_IDX  = 62;
         if (BK_COL_IDX === -1) BK_COL_IDX = 62;
         
         if (rowsMain[HEADER_ROW_IDX] && rowsMain[HEADER_ROW_IDX].c) {
